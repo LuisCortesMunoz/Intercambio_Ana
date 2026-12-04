@@ -1539,6 +1539,8 @@
     document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== name; });
     window.scrollTo(0, 0);
     ENTER[name]?.();
+    // Si se muestra dentro de la liga de GitHub Pages, le avisa la sección actual.
+    if (window.parent !== window) window.parent.postMessage({ type: 'intercambio-hash', hash: location.hash }, '*');
   }
   window.addEventListener('hashchange', route);
   route();

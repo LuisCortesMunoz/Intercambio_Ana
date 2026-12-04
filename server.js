@@ -956,15 +956,17 @@ function serveStatic(req, res, pathname) {
   });
 }
 
+// Sitios que pueden mostrar la página dentro de un marco (la liga de GitHub Pages).
+const FRAME_ANCESTORS = process.env.FRAME_ANCESTORS || 'https://luiscortesmunoz.github.io';
+
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy': [
     "default-src 'self'", "script-src 'self'",
     "style-src 'self' https://fonts.googleapis.com", "font-src https://fonts.gstatic.com",
     "img-src 'self' data:", "connect-src 'self'",
-    "base-uri 'none'", "form-action 'none'", "object-src 'none'", "frame-ancestors 'none'",
+    "base-uri 'none'", "form-action 'none'", "object-src 'none'", `frame-ancestors 'self' ${FRAME_ANCESTORS}`,
   ].join('; '),
   ...(IS_PROD ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
 };
