@@ -1000,6 +1000,41 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+/* ------------------------------------------------------------------ */
+/* Carga inicial de participantes y familias (una sola vez por base)   */
+/* ------------------------------------------------------------------ */
+
+function cargarParticipantes() {
+  const FLAG = 'seed_familia_duckyana';
+  if (process.env.NODE_ENV === 'test' || qs.getSetting.get(FLAG)) return;
+  if (getDraw()) {
+    console.warn('⚠️  Hay un sorteo en curso: no se cargaron los participantes de la Familia Duckyana.');
+    return;
+  }
+  const lista = require('./lib/participantes');
+  db.exec('BEGIN');
+  try {
+    for (const { nombre, familia } of lista) {
+      const fKey = normalize(familia);
+      const fam = qs.familyByKey.get(fKey)
+        || { id: Number(qs.insertFamily.run(familia, fKey).lastInsertRowid) };
+      const pKey = normalize(nombre);
+      const person = q.personByKey.get(pKey)
+        || { id: Number(q.insertPerson.run(nombre, pKey).lastInsertRowid) };
+      qs.setMember.run(person.id, fam.id);
+    }
+    if (!qs.getSetting.get('avoid_same_family')) qs.setSetting.run('avoid_same_family', '1');
+    qs.setSetting.run(FLAG, nowIso());
+    logEvent('Carga inicial', `${lista.length} participantes de la Familia Duckyana`);
+    db.exec('COMMIT');
+    console.log(`   Participantes cargados: ${lista.length}`);
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+cargarParticipantes();
+
 server.listen(PORT, () => {
   console.log(`🎄 Intercambio Navideño escuchando en el puerto ${server.address().port}`);
   console.log(`   Base de datos: ${DB_FILE}`);

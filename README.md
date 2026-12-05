@@ -1,4 +1,4 @@
-# 🎄 Intercambio Navideño · Intercambio Amigos
+# 🎄 Intercambio Navideño · Intercambio Familia Duckyana
 
 Página para organizar un intercambio de regalos: cada participante registra sus opciones de regalo,
 cualquiera puede consultarlas desde su celular o computadora, y el dueño puede corregir errores
